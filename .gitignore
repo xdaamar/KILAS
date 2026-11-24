@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.swp
+*.swo
+.DS_Store
+
+# Temporary local logs and databases (auto-initialized on first run)
+data/logs/*.log
+*.db-journal

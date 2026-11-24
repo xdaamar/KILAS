@@ -1,0 +1,16 @@
+admin
+administrator
+root
+user
+staff
+hr.director
+hr.recruiter
+budi.santoso
+siti.nurhaliza
+andi.wijaya
+dev.lead
+finance.manager
+guest
+tester
+operator
+support
