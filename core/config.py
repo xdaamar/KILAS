@@ -345,6 +345,161 @@ LABS = [
         ],
         "raw_flag": "KILAS{st0r3d_xss_4dm1n_b0t_c00k13_77e31b}",
         "flag_hash": hash_flag("KILAS{st0r3d_xss_4dm1n_b0t_c00k13_77e31b}")
+    },
+    {
+        "id": "lab_11_ssti",
+        "name": "MailCraft Campaign Automation",
+        "category": "Manual Web Pentest",
+        "tool": "Burp Suite / Jinja2 Payload Syntax",
+        "difficulty": "Intermediate",
+        "port": 8011,
+        "points": 200,
+        "target_type": "Email Marketing & SaaS Automation",
+        "synopsis": "Dynamic email newsletter template customizer vulnerable to Server-Side Template Injection (SSTI).",
+        "attack_surface": "POST /api/template/preview (Parameter: 'template_content')",
+        "sub_topics": [
+            "Server-Side Template Injection (SSTI) Identification",
+            "Jinja2 Sandboxed vs Unsandboxed Evaluation",
+            "Python MRO (Method Resolution Order) Traversal",
+            "Remote Command & File Read Execution via Subclasses"
+        ],
+        "scenario": (
+            "MailCraft menyediakan builder template email bagi tim marketing. Fitur preview template merender "
+            "input string pengguna langsung menggunakan Jinja2 template engine tanpa konteks terisolasi. "
+            "Uji ekspresi matematika seperti {{ 7*7 }} untuk memastikan keberadaan SSTI, lalu gunakan penjelajahan "
+            "objek Python MRO untuk membaca file rahasia server 'flag.txt'."
+        ),
+        "clues": [
+            "Kirim ekspresi {{ 7*7 }} pada input template email dan amati apakah hasilnya menjadi 49.",
+            "Jinja2 di Python memungkinkan akses ke kelas dasar melalui: ''.__class__.__mro__[1].__subclasses__()",
+            "Cari subclass yang memiliki akses ke modul subprocess atau file reader, atau gunakan: {{ lipsum.__globals__['os'].popen('cat flag.txt').read() }}"
+        ],
+        "raw_flag": "KILAS{sst1_j1nj42_mro_c0d3_3x3c_41b8c0}",
+        "flag_hash": hash_flag("KILAS{sst1_j1nj42_mro_c0d3_3x3c_41b8c0}")
+    },
+    {
+        "id": "lab_12_deser",
+        "name": "DataMesh Telemetry Gateway",
+        "category": "Manual Web Pentest",
+        "tool": "Python Scripting / Base64 Pickle Payload",
+        "difficulty": "Intermediate - Hard",
+        "port": 8012,
+        "points": 220,
+        "target_type": "IoT Data Observability & Telemetry",
+        "synopsis": "IoT metrics pipeline vulnerable to Insecure Object Deserialization via Python pickle.",
+        "attack_surface": "POST /api/telemetry/import-profile (Header: 'X-Session-Data' / Payload)",
+        "sub_topics": [
+            "Insecure Deserialization Vulnerability Mechanics",
+            "Python __reduce__ Magic Method Exploitation",
+            "Constructing Arbitrary Code Execution Payloads",
+            "Safe Serialization Alternatives (JSON, Protocol Buffers)"
+        ],
+        "scenario": (
+            "DataMesh memproses aliran metrik sensor IoT dari ribuan perangkat. Pengguna dapat mengimpor profil "
+            "analitik yang di-encode dalam string Base64. Backend melakukan deserialisasi objek secara langsung "
+            "menggunakan modul 'pickle' tanpa validasi integritas. Rekayasa payload serialisasi dengan metode "
+            "__reduce__ untuk mengeksekusi instruksi dan membaca secret token sistem."
+        ),
+        "clues": [
+            "Periksa payload ekspor profil pada Network tab yang menghasilkan string Base64.",
+            "Buat class Python dengan method __reduce__ yang memanggil os.popen atau membaca file secret.",
+            "Gunakan pickle.dumps(Exploit()) lalu base64 encode string tersebut dan kirimkan ke endpoint import profile."
+        ],
+        "raw_flag": "KILAS{p1ckl3_d3s3r14l1z4t10n_r00t_88e41a}",
+        "flag_hash": hash_flag("KILAS{p1ckl3_d3s3r14l1z4t10n_r00t_88e41a}")
+    },
+    {
+        "id": "lab_13_cmdi",
+        "name": "NetGuard Network NOC Console",
+        "category": "Manual Web Pentest",
+        "tool": "Burp Suite / Command Injection Syntax",
+        "difficulty": "Beginner - Intermediate",
+        "port": 8013,
+        "points": 160,
+        "target_type": "Network Operations Center (NOC)",
+        "synopsis": "Enterprise network diagnostic tool vulnerable to OS Command Injection with space filter bypass.",
+        "attack_surface": "POST /api/diagnostics/ping (Parameter: 'host')",
+        "sub_topics": [
+            "OS Command Injection Principles (Concatenation Flaws)",
+            "Command Chaining Operators (; , && , || , |)",
+            "Bypassing Space Filters using Environment Variables ($IFS, ${PATH:0:1})",
+            "Input Sanitization with Whitelisting and Execve Safeties"
+        ],
+        "scenario": (
+            "NetGuard adalah konsol web NOC internal untuk menguji konektivitas server (ping / traceroute). "
+            "Backend mengeksekusi perintah shell sistem secara langsung. Pengembang memasang filter sederhana "
+            "yang memblokir karakter spasi ' '. Lakukan teknik bypass filter spasi shell Linux untuk mengekstrak "
+            "file rahasia 'flag_vault.txt' dari sistem operasi target."
+        ),
+        "clues": [
+            "Coba kirim target IP dengan pemisah perintah: 127.0.0.1;id atau 127.0.0.1&&whoami",
+            "Sistem memblokir jika Anda mengetikkan karakter spasi ' '.",
+            "Di Linux bash, spasi dapat digantikan dengan ${IFS}: misal 127.0.0.1;cat${IFS}flag_vault.txt"
+        ],
+        "raw_flag": "KILAS{cmd_1nj3ct10n_byp4ss_f1lt3r_71d90e}",
+        "flag_hash": hash_flag("KILAS{cmd_1nj3ct10n_byp4ss_f1lt3r_71d90e}")
+    },
+    {
+        "id": "lab_14_race",
+        "name": "ApexPay Wallet & Voucher Engine",
+        "category": "Manual Web Pentest",
+        "tool": "Turbo Intruder / Python Async Requests",
+        "difficulty": "Intermediate",
+        "port": 8014,
+        "points": 200,
+        "target_type": "Fintech E-Wallet & Payments",
+        "synopsis": "Digital wallet promo engine vulnerable to Concurrency Limit Overrun (Race Condition).",
+        "attack_surface": "POST /api/voucher/redeem (Parameter: 'voucher_code')",
+        "sub_topics": [
+            "Concurrency Flaws & Race Conditions (TOCTOU)",
+            "Limit Overrun & Coupon Multi-Redemption",
+            "Multi-threading Parallel HTTP Bursting",
+            "Database Transactions, Row Locking & Atomic Counter Defense"
+        ],
+        "scenario": (
+            "ApexPay memberikan voucher selamat datang 'NEWUSER100K' senilai Rp 100.000 yang seharusnya hanya "
+            "bisa diklaim satu kali per akun. Saldo awal Anda Rp 0, sedangkan Kartu Anggota VIP Platinum berharga "
+            "Rp 500.000. Karena kode validasi dan penambahan saldo di backend tidak dilindungi mutex/transaction lock, "
+            "kirimkan burst request paralel dalam rentang milidetik untuk mengklaim voucher berulang kali hingga saldo mencukupi!"
+        ),
+        "clues": [
+            "Coba klaim voucher NEWUSER100K sekali secara manual. Saldo Anda menjadi Rp 100.000 dan voucher ditandai terpakai.",
+            "Gunakan tombol 'Reset Saldo' di lab untuk mengulang ke kondisi awal.",
+            "Kirimkan 10 hingga 20 request POST /api/voucher/redeem secara paralel dalam waktu bersamaan menggunakan Python script atau Turbo Intruder!"
+        ],
+        "raw_flag": "KILAS{r4c3_c0nd1t10n_t0ct0u_v0uch3r_93f882}",
+        "flag_hash": hash_flag("KILAS{r4c3_c0nd1t10n_t0ct0u_v0uch3r_93f882}")
+    },
+    {
+        "id": "lab_15_csrf",
+        "name": "CryptoVault Asset Custody",
+        "category": "Manual Web Pentest",
+        "tool": "HTML Exploit Page / Burp Suite PoC Generator",
+        "difficulty": "Intermediate",
+        "port": 8015,
+        "points": 180,
+        "target_type": "Crypto Exchange & Asset Custody",
+        "synopsis": "Crypto exchange user settings missing anti-CSRF tokens with simulated victim bot.",
+        "attack_surface": "POST /api/user/update-email (Missing Anti-CSRF Token / Lax SameSite)",
+        "sub_topics": [
+            "Cross-Site Request Forgery (CSRF) Vulnerability Lifecycle",
+            "SameSite Cookie Policies (Lax vs Strict vs None)",
+            "Crafting Auto-Submitting HTML Form Payloads",
+            "Anti-CSRF Tokens, Re-Authentication & Custom Headers Defense"
+        ],
+        "scenario": (
+            "CryptoVault mengelola dompet aset kripto. Endpoint pengubahan email pemulihan akun "
+            "('POST /api/user/update-email') hanya mengandalkan session cookie tanpa token CSRF. "
+            "Tersedia fitur 'Simulasikan Kunjungan Korban (VIP Trader Bot)'. Buat halaman HTML eksploitasi "
+            "yang secara otomatis memicu pengubahan email trader menjadi milik Anda untuk merampas kunci brankas master!"
+        ),
+        "clues": [
+            "Buka menu pengaturan profil. Amati request POST saat email diubah di Network tab: form hanya mengirim parameter 'email'.",
+            "Tidak ada proteksi token acak (CSRF token) yang diverifikasi oleh server.",
+            "Buat form HTML yang otomatis men-submit (misal onload=document.forms[0].submit()) ke /api/user/update-email dengan email 'attacker@kilas.id', lalu picu Bot Trader untuk membukanya!"
+        ],
+        "raw_flag": "KILAS{csrf_st4t3_ch4ng3_m4st3r_k3y_64e29b}",
+        "flag_hash": hash_flag("KILAS{csrf_st4t3_ch4ng3_m4st3r_k3y_64e29b}")
     }
 ]
 

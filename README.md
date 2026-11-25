@@ -68,14 +68,19 @@ Setiap lab memiliki sub-materi berjenjang (*Beginner &rarr; Intermediate &rarr; 
        ├── [PORT 8007] Lab 07: LuxeVault Boutique (Business Logic Price Tampering)
        ├── [PORT 8008] Lab 08: PDF Forge Hub (SSRF Localhost Filter Bypass)
        ├── [PORT 8009] Lab 09: OmniAuth SSO (JWT 'none' Algorithm Forgery)
-       └── [PORT 8010] Lab 10: DevConnect Forum (Stored XSS & Admin Bot Simulation)
+       ├── [PORT 8010] Lab 10: DevConnect Forum (Stored XSS & Admin Bot Simulation)
+       ├── [PORT 8011] Lab 11: MailCraft Automation (Server-Side Template Injection)
+       ├── [PORT 8012] Lab 12: DataMesh Telemetry (Insecure Python Deserialization)
+       ├── [PORT 8013] Lab 13: NetGuard Console (OS Command Injection & Space Bypass)
+       ├── [PORT 8014] Lab 14: ApexPay Wallet (Concurrency & Race Condition Voucher)
+       └── [PORT 8015] Lab 15: CryptoVault Custody (CSRF State Change & Victim Bot)
 ```
 
 ---
 
-## 📚 Daftar 10 Lab Spesifik
+## 📚 Daftar 15 Lab Spesifik
 
-### Kategori 1: Kali Linux Tools Labs
+### Kategori 1: Kali Linux Tools Labs (5 Lab)
 
 | No | Lab ID | Target Web | Tool Utama | Port | Poin | Tingkat | Fokus Materi |
 |:--:|:---|:---|:---:|:---:|:---:|:---:|:---|
@@ -85,7 +90,7 @@ Setiap lab memiliki sub-materi berjenjang (*Beginner &rarr; Intermediate &rarr; 
 | 04 | `lab_04_nikto` | Medix Health Record System | `nikto` / `nuclei` | 8004 | 120 | Intermediate | Web Server Misconfig, Missing Headers, Exposed `/debug`, Path Traversal |
 | 05 | `lab_05_nmap` | AeroLogix Cargo Tracker | `nmap` | 8005 | 120 | Intermediate | Service Banner Grabbing, Hidden Swagger API Docs, Header Authorization |
 
-### Kategori 2: Manual Web Pentest & Bug Bounty
+### Kategori 2: Manual Web Pentest & Bug Bounty (10 Lab)
 
 | No | Lab ID | Target Web | Teknik Eksploitasi | Port | Poin | Tingkat | Fokus Materi |
 |:--:|:---|:---|:---:|:---:|:---:|:---:|:---|
@@ -94,6 +99,11 @@ Setiap lab memiliki sub-materi berjenjang (*Beginner &rarr; Intermediate &rarr; 
 | 08 | `lab_08_ssrf` | WebHook & Cloud PDF Forge | SSRF Filter Bypass | 8008 | 200 | Inter-Hard | Localhost Blacklist Evasion (`127.0.0.1`, `0.0.0.0`), Internal Metadata IAM |
 | 09 | `lab_09_jwt` | OmniAuth Single Sign-On | JWT Claim Forgery | 8009 | 180 | Intermediate | JWT Structure, Alg 'none' Attack, Role Claim Escalation (`executive_admin`) |
 | 10 | `lab_10_xss` | DevConnect Tech Forum | Stored XSS + Bot | 8010 | 180 | Intermediate | WAF/Script Filter Bypass, Event Handlers HTML5, Virtual Admin Bot Stealing |
+| 11 | `lab_11_ssti` | MailCraft Campaign Automation | Jinja2 SSTI | 8011 | 200 | Intermediate | Template Sandbox Escape, Python MRO Class Traversal, RCE & File Read |
+| 12 | `lab_12_deser` | DataMesh Telemetry Gateway | Insecure Deserialization | 8012 | 220 | Inter-Hard | Base64 Pickle Objects, `__reduce__` Method Code Execution, Token Theft |
+| 13 | `lab_13_cmdi` | NetGuard NOC Console | OS Command Injection | 8013 | 160 | Beginner-Med | Command Chaining, Space Blacklist Bypass using `${IFS}`, File Extraction |
+| 14 | `lab_14_race` | ApexPay Wallet & Voucher | Concurrency / TOCTOU | 8014 | 200 | Intermediate | Race Condition Limit Overrun, Multi-thread Bursting, Parallel Claim |
+| 15 | `lab_15_csrf` | CryptoVault Asset Custody | CSRF State Change | 8015 | 180 | Intermediate | Missing Anti-CSRF Token, Lax Cookie, Victim Bot Simulation, Key Theft |
 
 ---
 

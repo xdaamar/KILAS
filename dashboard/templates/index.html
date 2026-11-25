@@ -40,9 +40,9 @@
 <div class="container">
   <div class="tabs-wrapper">
     <div class="tab-buttons">
-      <button class="tab-btn active" onclick="filterLabs('all', this)">Semua Lab (10)</button>
-      <button class="tab-btn" onclick="filterLabs('tools', this)">Kali Linux Tools (5)</button>
-      <button class="tab-btn" onclick="filterLabs('manual', this)">Manual Web Pentest (5)</button>
+      <button class="tab-btn active" onclick="filterLabs('all', this)">Semua Lab ({{ stats.total_labs }})</button>
+      <button class="tab-btn" onclick="filterLabs('tools', this)">Kali Linux Tools ({{ kali_labs|length }})</button>
+      <button class="tab-btn" onclick="filterLabs('manual', this)">Manual Web Pentest ({{ manual_labs|length }})</button>
     </div>
   </div>
 

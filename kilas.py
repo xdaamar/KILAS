@@ -64,7 +64,7 @@ def cli_interactive_menu():
         elif choice == "3":
             list_labs_status()
             try:
-                num = input("\nMasukkan nomor lab yang ingin dijalankan (1-10): ").strip()
+                num = input(f"\nMasukkan nomor lab yang ingin dijalankan (1-{len(LABS)}): ").strip()
                 if num.isdigit() and 1 <= int(num) <= len(LABS):
                     target_lab = LABS[int(num) - 1]
                     print(f"Menjalankan {target_lab['name']}...")
@@ -78,7 +78,7 @@ def cli_interactive_menu():
         elif choice == "4":
             list_labs_status()
             try:
-                num = input("\nMasukkan nomor lab yang ingin dihentikan (1-10): ").strip()
+                num = input(f"\nMasukkan nomor lab yang ingin dihentikan (1-{len(LABS)}): ").strip()
                 if num.isdigit() and 1 <= int(num) <= len(LABS):
                     target_lab = LABS[int(num) - 1]
                     success, msg = process_manager.stop_lab(target_lab["id"])
