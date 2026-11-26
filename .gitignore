@@ -6,5 +6,6 @@ __pycache__/
 .DS_Store
 
 # Temporary local logs and databases (auto-initialized on first run)
+data/*.db
 data/logs/*.log
 *.db-journal

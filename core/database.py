@@ -3,7 +3,7 @@ import sqlite3
 from contextlib import closing
 from core.config import DATA_DIR, LABS, hash_flag
 
-DB_PATH = os.path.join(DATA_DIR, "kilas_platform.db")
+DB_PATH = os.environ.get("KILAS_DB_PATH", os.path.join(DATA_DIR, "kilas_platform.db"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS solves (

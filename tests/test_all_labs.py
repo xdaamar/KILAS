@@ -1,11 +1,15 @@
 import sys
 import os
+import tempfile
 import time
 import requests
 
 # Bypass any proxies for local testing
 os.environ["no_proxy"] = "*"
 os.environ["NO_PROXY"] = "*"
+
+# Keep test solves out of the real platform database
+os.environ["KILAS_DB_PATH"] = os.path.join(tempfile.mkdtemp(prefix="kilas_test_"), "kilas_platform.db")
 
 # Ensure project root is in sys.path
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
