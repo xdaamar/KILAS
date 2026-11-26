@@ -122,10 +122,37 @@ function filterLabs(category, btnElement) {
   const cards = document.querySelectorAll(".lab-card");
   cards.forEach(card => {
     const cardCat = card.getAttribute("data-category");
-    if (category === "all" || cardCat === category) {
+    const show = category === "all" || cardCat === category;
+    if (show) {
       card.style.display = "flex";
+      // Re-trigger entrance animation for a softer filter transition
+      card.style.animation = "none";
+      void card.offsetWidth;
+      card.style.animation = "";
     } else {
       card.style.display = "none";
     }
   });
 }
+
+/* Soft glass: cursor-tracking spotlight on each lab card */
+function initCardSpotlight() {
+  document.querySelectorAll(".lab-card").forEach(card => {
+    card.addEventListener("pointermove", (ev) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${ev.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${ev.clientY - rect.top}px`);
+    });
+    card.addEventListener("pointerleave", () => {
+      card.style.setProperty("--mx", "50%");
+      card.style.setProperty("--my", "0%");
+    });
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initCardSpotlight);
+} else {
+  initCardSpotlight();
+}
+
