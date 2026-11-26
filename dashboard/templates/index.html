@@ -67,17 +67,18 @@
   </div>
 
   <div class="tabs-wrapper">
-    <div class="tab-buttons">
-      <button class="tab-btn active" onclick="filterLabs('all', this)">Semua Lab ({{ stats.total_labs }})</button>
-      <button class="tab-btn" onclick="filterLabs('tools', this)">Kali Linux Tools ({{ kali_labs|length }})</button>
-      <button class="tab-btn" onclick="filterLabs('manual', this)">Manual Web Pentest ({{ manual_labs|length }})</button>
+    <div class="tab-buttons" role="group" aria-label="Filter kategori lab">
+      <button class="tab-btn active" data-filter="all">Semua Lab ({{ stats.total_labs }})</button>
+      <button class="tab-btn" data-filter="tools">Kali Linux Tools ({{ kali_labs|length }})</button>
+      <button class="tab-btn" data-filter="manual">Manual Web Pentest ({{ manual_labs|length }})</button>
     </div>
   </div>
 
   <div class="labs-grid" id="labsGrid">
     {% for lab in kali_labs + manual_labs %}
     <div class="lab-card {% if lab.is_solved %}is-solved{% endif %}"
-         data-category="{% if lab.category == 'Kali Linux Tools' %}tools{% else %}manual{% endif %}">
+         data-lab-card="{{ lab.id }}"
+         data-category="{{ lab.category_key }}">
 
       {% if lab.is_solved %}
       <div class="solved-banner">SOLVED</div>
@@ -101,26 +102,21 @@
         <!-- Live Status Info -->
         <div class="status-indicator-box">
           <div class="status-left">
-            <span class="status-dot {% if lab.is_running %}active{% endif %}"></span>
-            <span>{% if lab.is_running %}Target Aktif &middot; Port {{ lab.port }}{% else %}Lab Offline{% endif %}</span>
+            <span class="status-dot {% if lab.is_running %}active{% endif %}" data-role="dot"></span>
+            <span data-role="status">{% if lab.is_running %}Target Aktif &middot; Port {{ lab.port }}{% else %}Lab Offline{% endif %}</span>
           </div>
-          {% if lab.is_running and lab.target_url %}
-          <a href="{{ lab.target_url }}" target="_blank" class="target-url-link">Buka Target &rarr;</a>
-          {% endif %}
+          <a href="{{ lab.target_url or '#' }}" target="_blank" rel="noopener"
+             class="target-url-link" data-role="target" {% if not lab.is_running %}hidden{% endif %}>Buka Target &rarr;</a>
         </div>
 
         <!-- Action Buttons -->
         <div class="lab-card-actions">
-          {% if lab.is_running %}
-          <button class="btn btn-stop" onclick="toggleLab('{{ lab.id }}', 'stop', this)">
-            &#9632; Stop Lab
+          <button class="btn {% if lab.is_running %}btn-stop{% else %}btn-start{% endif %}"
+                  data-action="{% if lab.is_running %}stop{% else %}start{% endif %}"
+                  data-lab="{{ lab.id }}">
+            {% if lab.is_running %}&#9632; Stop Lab{% else %}&#9654; Start Lab{% endif %}
           </button>
-          {% else %}
-          <button class="btn btn-start" onclick="toggleLab('{{ lab.id }}', 'start', this)">
-            &#9654; Start Lab
-          </button>
-          {% endif %}
-          <a href="{{ url_for('lab_detail', lab_id=lab.id) }}" class="btn btn-secondary" style="flex:1;">
+          <a href="{{ url_for('lab_detail', lab_id=lab.id) }}" class="btn btn-secondary btn-grow">
             Detail &amp; Clue &rarr;
           </a>
         </div>
@@ -130,4 +126,8 @@
     {% endfor %}
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='js/home.js') }}"></script>
 {% endblock %}

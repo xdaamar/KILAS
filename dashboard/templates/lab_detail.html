@@ -5,49 +5,43 @@
 {% block content %}
 <div class="detail-header">
   <div class="container">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
-      <div>
-        <a href="{{ url_for('index') }}" class="btn btn-secondary" style="margin-bottom:0.75rem;">
+    <div class="detail-top">
+      <div class="detail-intro">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary back-link">
           &larr; Kembali ke Dashboard
         </a>
-        <div class="lab-meta-tags" style="margin-top:0.25rem;">
+        <div class="lab-meta-tags">
           <span class="tag-badge tool">{{ lab.tool }}</span>
           <span class="tag-badge target">{{ lab.target_type }}</span>
           <span class="tag-badge diff-med">{{ lab.difficulty }}</span>
-          <span class="tag-badge" style="color:var(--accent-amber);">+{{ lab.points }} PTS</span>
+          <span class="tag-badge points">+{{ lab.points }} PTS</span>
         </div>
-        <h1 style="font-size:1.85rem;font-weight:800;color:var(--text-primary);margin-top:0.35rem;">
-          {{ lab.name }}
-        </h1>
+        <h1 class="detail-title">{{ lab.name }}</h1>
       </div>
 
       <!-- Quick Control Card -->
-      <div style="background:var(--bg-primary);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:0.85rem 1.25rem;display:flex;align-items:center;gap:1.25rem;">
+      <div class="control-card">
         <div>
-          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;">Status Target</div>
-          <div style="display:flex;align-items:center;gap:0.4rem;font-weight:700;margin-top:0.15rem;">
+          <div class="control-label">Status Target</div>
+          <div class="control-state">
             <span class="status-dot {% if status.running %}active{% endif %}"></span>
             {% if status.running %}
-            <span style="color:var(--accent-emerald);">Running (Port {{ lab.port }})</span>
+            <span class="state-running">Running (Port {{ lab.port }})</span>
             {% else %}
-            <span style="color:var(--text-muted);">Stopped</span>
+            <span class="state-idle">Stopped</span>
             {% endif %}
           </div>
         </div>
 
-        <div>
+        <div class="control-actions">
           {% if status.running %}
-          <div style="display:flex;gap:0.5rem;">
-            <a href="http://127.0.0.1:{{ lab.port }}" target="_blank" class="btn btn-primary">
-              Buka Web Target &rarr;
-            </a>
-            <button class="btn btn-stop" onclick="toggleLab('{{ lab.id }}', 'stop', this)">
-              Stop
-            </button>
-          </div>
+          <a href="http://127.0.0.1:{{ lab.port }}" target="_blank" rel="noopener" class="btn btn-primary">
+            Buka Web Target &rarr;
+          </a>
+          <button class="btn btn-stop" data-action="stop" data-lab="{{ lab.id }}">Stop</button>
           {% else %}
-          <button class="btn btn-start" onclick="toggleLab('{{ lab.id }}', 'start', this)">
-            ▶ Jalankan Lab Sekarang
+          <button class="btn btn-start" data-action="start" data-lab="{{ lab.id }}">
+            &#9654; Jalankan Lab Sekarang
           </button>
           {% endif %}
         </div>
@@ -59,20 +53,18 @@
 
 <div class="container">
   <div class="detail-layout">
-    
+
     <!-- Left Column: Scenario, Learning Outcomes & Methodology -->
     <div>
-      
+
       <!-- Scenario Briefing -->
       <div class="content-box">
         <h2 class="box-title">📋 Deskripsi Skenario (Bug Bounty Briefing)</h2>
-        <p style="color:var(--text-secondary);font-size:0.95rem;line-height:1.7;">
-          {{ lab.scenario }}
-        </p>
+        <p class="box-text">{{ lab.scenario }}</p>
 
-        <div style="margin-top:1.25rem;padding:0.75rem 1rem;background:rgba(0,0,0,0.3);border-radius:var(--radius-sm);border:1px solid var(--border-color);font-family:var(--font-mono);font-size:0.85rem;">
-          <span style="color:var(--text-muted);">Attack Surface:</span> 
-          <span style="color:var(--accent-cyan);">{{ lab.attack_surface }}</span>
+        <div class="attack-box">
+          <span class="attack-label">Attack Surface:</span>
+          <span class="attack-value">{{ lab.attack_surface }}</span>
         </div>
       </div>
 
@@ -89,7 +81,7 @@
       <!-- Progressive Clue System -->
       <div class="content-box">
         <h2 class="box-title">💡 Petunjuk & Arahan Metodologi (Clues)</h2>
-        <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1rem;">
+        <p class="box-note">
           Petunjuk dirancang untuk memberikan panduan konsep dan tools tanpa langsung membocorkan flag secara instan.
         </p>
 
@@ -103,17 +95,15 @@
         </div>
         {% else %}
         <div id="clue-locked-box" class="clue-locked">
-          <p style="font-weight:600;color:var(--accent-amber);margin-bottom:0.5rem;">
-            🔒 Clue Masih Terkunci
-          </p>
-          <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:1rem;">
+          <p class="clue-locked-title">🔒 Clue Masih Terkunci</p>
+          <p class="clue-locked-text">
             Lakukan enumerasi dan analisis secara mandiri terlebih dahulu. Jika Anda benar-benar buntu atau menyerah, buka clue di bawah ini.
           </p>
-          <button id="btn-unlock-clue" class="btn btn-secondary" onclick="unlockClue('{{ lab.id }}')">
+          <button id="btn-unlock-clue" class="btn btn-secondary" data-lab="{{ lab.id }}">
             Buka Petunjuk (Saya Menyerah)
           </button>
         </div>
-        <div id="clue-list-container" style="display:none;"></div>
+        <div id="clue-list-container" hidden></div>
         {% endif %}
       </div>
 
@@ -125,43 +115,42 @@
       <!-- Flag Submission Box -->
       <div class="content-box">
         <h2 class="box-title">🚩 Submit Flag</h2>
-        <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:1rem;">
+        <p class="box-note">
           Masukkan flag yang Anda peroleh dari target web setelah celah berhasil dieksploitasi.
         </p>
 
         {% if solved %}
-        <div class="toast success" style="display:block;margin-bottom:1rem;">
-          ✓ Lab ini telah berhasil Anda selesaikan!
-        </div>
+        <div class="toast success solved-note">✓ Lab ini telah berhasil Anda selesaikan!</div>
         {% endif %}
 
-        <div class="flag-form">
-          <input type="text" id="flag-input" class="flag-input" placeholder="KILAS{...}" {% if solved %}value="KILAS{SOLVED}" disabled{% endif %}>
-          <button id="btn-submit-flag" class="btn btn-primary btn-full" onclick="submitFlag('{{ lab.id }}')" {% if solved %}disabled{% endif %}>
+        <div class="flag-form" data-lab="{{ lab.id }}">
+          <input type="text" id="flag-input" class="flag-input" placeholder="KILAS{...}"
+                 {% if solved %}value="KILAS{SOLVED}" disabled{% endif %}>
+          <button id="btn-submit-flag" class="btn btn-primary btn-full" {% if solved %}disabled{% endif %}>
             {% if solved %}Terselesaikan{% else %}Submit Flag{% endif %}
           </button>
-          <div id="flag-toast" class="toast"></div>
+          <div id="flag-toast" class="toast" role="status"></div>
         </div>
       </div>
 
       <!-- Quick Info Box -->
       <div class="content-box">
         <h2 class="box-title">⚙️ Informasi Koneksi Target</h2>
-        <div style="font-size:0.85rem;display:flex;flex-direction:column;gap:0.75rem;color:var(--text-secondary);">
-          <div>
-            <span style="color:var(--text-muted);display:block;font-size:0.75rem;">IP HOST</span>
+        <div class="info-list">
+          <div class="info-item">
+            <span class="info-label">IP HOST</span>
             <strong>127.0.0.1 (Localhost)</strong>
           </div>
-          <div>
-            <span style="color:var(--text-muted);display:block;font-size:0.75rem;">PORT TARGET</span>
+          <div class="info-item">
+            <span class="info-label">PORT TARGET</span>
             <strong>{{ lab.port }}</strong>
           </div>
-          <div>
-            <span style="color:var(--text-muted);display:block;font-size:0.75rem;">URL LOKAL</span>
-            <code style="color:var(--accent-cyan);font-family:var(--font-mono);">http://127.0.0.1:{{ lab.port }}</code>
+          <div class="info-item">
+            <span class="info-label">URL LOKAL</span>
+            <code class="info-code">http://127.0.0.1:{{ lab.port }}</code>
           </div>
-          <div>
-            <span style="color:var(--text-muted);display:block;font-size:0.75rem;">ALAT UTAMA</span>
+          <div class="info-item">
+            <span class="info-label">ALAT UTAMA</span>
             <span class="tag-badge tool">{{ lab.tool }}</span>
           </div>
         </div>
@@ -171,4 +160,8 @@
 
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='js/detail.js') }}"></script>
 {% endblock %}
