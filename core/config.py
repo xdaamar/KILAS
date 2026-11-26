@@ -55,7 +55,6 @@ LABS = [
             "Coba jalankan: sqlmap -u \"http://127.0.0.1:8001/api/products?sort=price\" --batch --dbs",
             "Gunakan opsi dump tabel spesifik: sqlmap -u \"http://127.0.0.1:8001/api/products?sort=price\" -T flag_vault --dump"
         ],
-        "raw_flag": "KILAS{sq1m4p_3xtr4ct_v4u1t_d8f20b9a1c}",
         "flag_hash": hash_flag("KILAS{sq1m4p_3xtr4ct_v4u1t_d8f20b9a1c}")
     },
     {
@@ -86,7 +85,6 @@ LABS = [
             "Cari file konfigurasi atau backup dengan ekstensi: ffuf -u http://127.0.0.1:8002/FUZZ -w wordlists/endpoints.txt -e .bak,.json,.old -mc 200",
             "Ada endpoint rahasia di /api/v2/internal/vault yang membutuhkan header khusus 'X-Internal-Secret: fintech-dev-access-2026' yang bocor di file backup."
         ],
-        "raw_flag": "KILAS{ffuf_d1r3ct0ry_fuzz_g4t3w4y_7c3a91e5}",
         "flag_hash": hash_flag("KILAS{ffuf_d1r3ct0ry_fuzz_g4t3w4y_7c3a91e5}")
     },
     {
@@ -117,7 +115,6 @@ LABS = [
             "Username yang valid di sistem ini adalah 'hr.director' atau 'budi.santoso'.",
             "Jalankan hydra: hydra -l hr.director -P wordlists/passwords.txt 127.0.0.1 -s 8003 http-post-form \"/login:username=^USER^&password=^PASS^:Kata sandi keliru\""
         ],
-        "raw_flag": "KILAS{hydr4_cr3d_spr4y_hr_p0rt41_3e4982a7}",
         "flag_hash": hash_flag("KILAS{hydr4_cr3d_spr4y_hr_p0rt41_3e4982a7}")
     },
     {
@@ -148,7 +145,6 @@ LABS = [
             "Periksa temuan Nikto mengenai file debug di /debug/env atau parameter unduh di /api/download?file=...",
             "Coba manipulasi path traversal: /api/download?file=../../private/confidential_audit.txt"
         ],
-        "raw_flag": "KILAS{n1kt0_m1sc0nf1g_p4th_tr4v3rs41_99c4d1}",
         "flag_hash": hash_flag("KILAS{n1kt0_m1sc0nf1g_p4th_tr4v3rs41_99c4d1}")
     },
     {
@@ -179,7 +175,6 @@ LABS = [
             "Periksa rute tersembunyi /api-docs atau /ops/system-diagnostics.",
             "Untuk mengakses manifest rahasia, kirim header 'X-Cargo-Privilege: operational-superadmin' ke endpoint /ops/cargo-manifest"
         ],
-        "raw_flag": "KILAS{nm4p_s3rv1c3_3num_m4n1f3st_6b82f0}",
         "flag_hash": hash_flag("KILAS{nm4p_s3rv1c3_3num_m4n1f3st_6b82f0}")
     },
 
@@ -215,7 +210,6 @@ LABS = [
             "URL dokumen Anda berbentuk: /api/invoice?id=1045. Apa yang terjadi jika ID diubah menjadi 1001 atau 1000?",
             "Periksa ID faktur 1001 yang merupakan nomor faktur akuisisi rahasia dewan direksi."
         ],
-        "raw_flag": "KILAS{1d0r_fl4w_1nv01c3_3xp0sur3_22c8a9}",
         "flag_hash": hash_flag("KILAS{1d0r_fl4w_1nv01c3_3xp0sur3_22c8a9}")
     },
     {
@@ -247,7 +241,6 @@ LABS = [
             "Coba manipulasi request keranjang: Tambahkan 1 item mahal (Rp 150.000.000) dan item murah dengan kuantitas negatif, atau intercept checkout request.",
             "Sistem menerima kuantitas negatif untuk item aksesoris murah (misal: aksesoris strap kuantitas -150) sehingga total checkout menjadi Rp 0 atau di bawah saldo Anda!"
         ],
-        "raw_flag": "KILAS{b1z_10g1c_pr1c3_t4mp3r_lux3_88f12d}",
         "flag_hash": hash_flag("KILAS{b1z_10g1c_pr1c3_t4mp3r_lux3_88f12d}")
     },
     {
@@ -279,7 +272,6 @@ LABS = [
             "Jika Anda memasukkan 'http://localhost/something', server memblokirnya dengan pesan 'Blocked Host'.",
             "Coba gunakan representasi alternatif localhost seperti: 'http://127.0.0.1:8008/internal/metadata/keys', 'http://0.0.0.0:8008/internal/metadata/keys', atau 'http://[::1]:8008/internal/metadata/keys'."
         ],
-        "raw_flag": "KILAS{ssrf_1nt3rn4l_m3t4d4t4_byp4ss_55a1e7}",
         "flag_hash": hash_flag("KILAS{ssrf_1nt3rn4l_m3t4d4t4_byp4ss_55a1e7}")
     },
     {
@@ -311,7 +303,6 @@ LABS = [
             "Dekode JWT di jwt.io atau CyberChef. Amati bagian Header {'alg': 'HS256'} dan Payload {'username': 'guest_user', 'role': 'employee'}.",
             "Ubah 'role' menjadi 'executive_admin' dan ubah 'alg' menjadi 'none' (hilangkan signature di belakang titik kedua), atau gunakan signature dengan rahasia 'secret123'."
         ],
-        "raw_flag": "KILAS{jwt_4lg_n0n3_f0rg3ry_3sc4l4t3_19d4b6}",
         "flag_hash": hash_flag("KILAS{jwt_4lg_n0n3_f0rg3ry_3sc4l4t3_19d4b6}")
     },
     {
@@ -343,7 +334,6 @@ LABS = [
             "Coba payload: <img src=x onerror=\"document.getElementById('leak').innerText = document.cookie\"> atau kirim cookie admin ke endpoint /api/collector.",
             "Bot Admin secara otomatis membuka postingan baru dan memiliki cookie berisi flag rahasia KILAS{...}. Trik: buat payload yang menempelkan document.cookie ke komentar atau kirim via fetch('/api/log-leak?data=' + encodeURIComponent(document.cookie))."
         ],
-        "raw_flag": "KILAS{st0r3d_xss_4dm1n_b0t_c00k13_77e31b}",
         "flag_hash": hash_flag("KILAS{st0r3d_xss_4dm1n_b0t_c00k13_77e31b}")
     },
     {
@@ -374,7 +364,6 @@ LABS = [
             "Jinja2 di Python memungkinkan akses ke kelas dasar melalui: ''.__class__.__mro__[1].__subclasses__()",
             "Cari subclass yang memiliki akses ke modul subprocess atau file reader, atau gunakan: {{ lipsum.__globals__['os'].popen('cat flag.txt').read() }}"
         ],
-        "raw_flag": "KILAS{sst1_j1nj42_mro_c0d3_3x3c_41b8c0}",
         "flag_hash": hash_flag("KILAS{sst1_j1nj42_mro_c0d3_3x3c_41b8c0}")
     },
     {
@@ -405,7 +394,6 @@ LABS = [
             "Buat class Python dengan method __reduce__ yang memanggil os.popen atau membaca file secret.",
             "Gunakan pickle.dumps(Exploit()) lalu base64 encode string tersebut dan kirimkan ke endpoint import profile."
         ],
-        "raw_flag": "KILAS{p1ckl3_d3s3r14l1z4t10n_r00t_88e41a}",
         "flag_hash": hash_flag("KILAS{p1ckl3_d3s3r14l1z4t10n_r00t_88e41a}")
     },
     {
@@ -436,7 +424,6 @@ LABS = [
             "Sistem memblokir jika Anda mengetikkan karakter spasi ' '.",
             "Di Linux bash, spasi dapat digantikan dengan ${IFS}: misal 127.0.0.1;cat${IFS}flag_vault.txt"
         ],
-        "raw_flag": "KILAS{cmd_1nj3ct10n_byp4ss_f1lt3r_71d90e}",
         "flag_hash": hash_flag("KILAS{cmd_1nj3ct10n_byp4ss_f1lt3r_71d90e}")
     },
     {
@@ -467,7 +454,6 @@ LABS = [
             "Gunakan tombol 'Reset Saldo' di lab untuk mengulang ke kondisi awal.",
             "Kirimkan 10 hingga 20 request POST /api/voucher/redeem secara paralel dalam waktu bersamaan menggunakan Python script atau Turbo Intruder!"
         ],
-        "raw_flag": "KILAS{r4c3_c0nd1t10n_t0ct0u_v0uch3r_93f882}",
         "flag_hash": hash_flag("KILAS{r4c3_c0nd1t10n_t0ct0u_v0uch3r_93f882}")
     },
     {
@@ -498,10 +484,14 @@ LABS = [
             "Tidak ada proteksi token acak (CSRF token) yang diverifikasi oleh server.",
             "Buat form HTML yang otomatis men-submit (misal onload=document.forms[0].submit()) ke /api/user/update-email dengan email 'attacker@kilas.id', lalu picu Bot Trader untuk membukanya!"
         ],
-        "raw_flag": "KILAS{csrf_st4t3_ch4ng3_m4st3r_k3y_64e29b}",
         "flag_hash": hash_flag("KILAS{csrf_st4t3_ch4ng3_m4st3r_k3y_64e29b}")
     }
 ]
+
+# Stable keys for template/JS filtering, instead of matching display strings
+CATEGORY_KEYS = {"Kali Linux Tools": "tools", "Manual Web Pentest": "manual"}
+for lab in LABS:
+    lab["category_key"] = CATEGORY_KEYS[lab["category"]]
 
 # Quick map lookup by lab ID
 LABS_BY_ID = {lab["id"]: lab for lab in LABS}

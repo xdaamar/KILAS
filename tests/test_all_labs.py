@@ -19,14 +19,32 @@ from core.manager import process_manager
 http_client = requests.Session()
 http_client.trust_env = False
 
+# Plaintext flags live in tests only; the shipped catalog stores hashes.
+RAW_FLAGS = {
+    "lab_01_sqlmap": "KILAS{sq1m4p_3xtr4ct_v4u1t_d8f20b9a1c}",
+    "lab_02_ffuf": "KILAS{ffuf_d1r3ct0ry_fuzz_g4t3w4y_7c3a91e5}",
+    "lab_03_hydra": "KILAS{hydr4_cr3d_spr4y_hr_p0rt41_3e4982a7}",
+    "lab_04_nikto": "KILAS{n1kt0_m1sc0nf1g_p4th_tr4v3rs41_99c4d1}",
+    "lab_05_nmap": "KILAS{nm4p_s3rv1c3_3num_m4n1f3st_6b82f0}",
+    "lab_06_idor": "KILAS{1d0r_fl4w_1nv01c3_3xp0sur3_22c8a9}",
+    "lab_07_logic": "KILAS{b1z_10g1c_pr1c3_t4mp3r_lux3_88f12d}",
+    "lab_08_ssrf": "KILAS{ssrf_1nt3rn4l_m3t4d4t4_byp4ss_55a1e7}",
+    "lab_09_jwt": "KILAS{jwt_4lg_n0n3_f0rg3ry_3sc4l4t3_19d4b6}",
+    "lab_10_xss": "KILAS{st0r3d_xss_4dm1n_b0t_c00k13_77e31b}",
+    "lab_11_ssti": "KILAS{sst1_j1nj42_mro_c0d3_3x3c_41b8c0}",
+    "lab_12_deser": "KILAS{p1ckl3_d3s3r14l1z4t10n_r00t_88e41a}",
+    "lab_13_cmdi": "KILAS{cmd_1nj3ct10n_byp4ss_f1lt3r_71d90e}",
+    "lab_14_race": "KILAS{r4c3_c0nd1t10n_t0ct0u_v0uch3r_93f882}",
+    "lab_15_csrf": "KILAS{csrf_st4t3_ch4ng3_m4st3r_k3y_64e29b}",
+}
+
 def test_crypto_flags():
     print("[TEST 1] Verifying Cryptographic Flag Matching...")
     for lab in LABS:
         lab_id = lab["id"]
-        raw_flag = lab["raw_flag"]
-        assert verify_flag(lab_id, raw_flag), f"Flag verification failed for {lab_id}"
+        assert verify_flag(lab_id, RAW_FLAGS[lab_id]), f"Flag verification failed for {lab_id}"
         assert not verify_flag(lab_id, "KILAS{wrong_fake_flag}"), f"Fake flag succeeded unexpectedly for {lab_id}"
-    print("  ✓ All 10 lab flags cryptographically verified against one-way salted hashes!")
+    print("  ✓ All 15 lab flags cryptographically verified against one-way salted hashes!")
 
 def test_database_operations():
     print("[TEST 2] Testing Platform Database Operations...")
