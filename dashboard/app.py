@@ -5,7 +5,7 @@ from flask import Flask, render_template, request, jsonify, redirect, url_for
 # Ensure project root is in sys.path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.config import LABS, LABS_BY_ID, PLATFORM_HOST, PLATFORM_PORT
+from core.config import LABS, LABS_BY_ID, PLATFORM_HOST, PLATFORM_PORT, LAB_HOST
 from core.database import (
     get_platform_stats, get_solved_lab_ids, record_solve,
     is_clue_unlocked, unlock_clue, record_attempt, init_platform_db
@@ -15,6 +15,7 @@ from core.manager import process_manager
 
 def create_dashboard_app():
     app = Flask(__name__, template_folder="templates", static_folder="static")
+    app.jinja_env.globals["lab_host"] = LAB_HOST
     init_platform_db()
 
     def lab_cards():

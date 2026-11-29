@@ -12,7 +12,7 @@ import argparse
 import time
 import signal
 import webbrowser
-from core.config import LABS, LABS_BY_ID, PLATFORM_HOST, PLATFORM_PORT
+from core.config import LABS, LABS_BY_ID, PLATFORM_HOST, PLATFORM_PORT, LAB_HOST, target_url
 from core.database import init_platform_db, get_platform_stats
 from core.manager import process_manager
 from dashboard.app import create_dashboard_app
@@ -100,6 +100,7 @@ def cli_interactive_menu():
 
 def list_labs_status():
     print("\n\033[94mDAFTAR LAB KILAS_LAB:\033[0m")
+    print(f"\033[90mTarget host: {LAB_HOST} (dapat dipindai dari VM / OS lain di jaringan lokal)\033[0m")
     print(f"{'No':<3} | {'Port':<5} | {'Status':<10} | {'Tool / Teknik':<18} | {'Nama Lab'}")
     print("─" * 70)
     for idx, lab in enumerate(LABS, 1):
@@ -110,12 +111,15 @@ def list_labs_status():
 def run_web_dashboard(auto_open_browser: bool = False):
     print_banner()
     print(f"\033[92m[+] KILAS_LAB Framework berhasil diinisialisasi.\033[0m")
-    print(f"\033[92m[+] CTF Web Dashboard Portal aktif di: \033[1;97mhttp://{PLATFORM_HOST}:{PLATFORM_PORT}\033[0m")
+    print(f"\033[92m[+] CTF Web Dashboard Portal aktif di: \033[1;97m{target_url(PLATFORM_PORT)}\033[0m")
+    print(f"\033[92m[+] IP target (jaringan lokal): \033[1;97m{LAB_HOST}\033[0m \033[90m- setiap lab dapat dipindai dari VM / OS lain di jaringan yang sama.\033[0m")
+    if LAB_HOST == "127.0.0.1":
+        print("\033[93m[!] IP jaringan tidak terdeteksi (offline?). Set variabel KILAS_IP=<ip-host> agar lab dapat dipindai dari VM / OS lain.\033[0m")
     print(f"\033[90m[+] Tekan Ctrl+C untuk menghentikan platform dan semua lab aktif.\033[0m\n")
 
     if auto_open_browser:
         try:
-            webbrowser.open(f"http://{PLATFORM_HOST}:{PLATFORM_PORT}")
+            webbrowser.open(target_url(PLATFORM_PORT))
         except Exception:
             pass
 

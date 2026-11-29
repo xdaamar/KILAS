@@ -42,7 +42,7 @@ HTML_TEMPLATE = """
 
   <div class="container">
     <div class="alert">
-      <strong>🎯 Pentest Briefing:</strong> Gunakan <code>nikto -h http://127.0.0.1:8004</code> untuk memindai miskonfigurasi server, direktori upload, dan endpoint diagnostik. Cari informasi rahasia pada file audit medis melalui Path Traversal!
+      <strong>🎯 Pentest Briefing:</strong> Gunakan <code>nikto -h http://{{ target_host }}:8004</code> untuk memindai miskonfigurasi server, direktori upload, dan endpoint diagnostik. Cari informasi rahasia pada file audit medis melalui Path Traversal!
     </div>
 
     <div class="card">
@@ -97,7 +97,7 @@ with open(os.path.join(PRIVATE_DIR, "confidential_audit.txt"), "w") as f:
 @app.route("/")
 def index():
     # Intentionally missing standard security headers (X-Frame-Options, CSP, HSTS) for Nikto detection
-    resp = Response(render_template_string(HTML_TEMPLATE))
+    resp = Response(render_template_string(HTML_TEMPLATE, target_host=request.host.rsplit(":", 1)[0]))
     resp.headers["Server"] = "Medix-EHR-Internal-Server/1.2"
     return resp
 

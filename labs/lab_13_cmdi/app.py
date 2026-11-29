@@ -102,7 +102,8 @@ def ping_diagnostic():
             "message": "Blocked: Karakter spasi dilarang dalam parameter host demi keamanan."
         }), 400
 
-    cmd = f"ping -c 1 {host}"
+    # -c (Unix) vs -n (Windows) keeps the legit ping working per host OS; the injection flaw is unchanged
+    cmd = f"ping {'-n' if os.name == 'nt' else '-c'} 1 {host}"
     try:
         # Command Injection Vulnerability (shell=True)
         out = subprocess.check_output(cmd, shell=True, stderr=subprocess.STDOUT, timeout=4, cwd=BASE_DIR)

@@ -6,7 +6,35 @@ import signal
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, Tuple
-from core.config import BASE_DIR, LABS_BY_ID
+from core.config import BASE_DIR, LABS_BY_ID, target_url
+
+IS_WINDOWS = os.name == "nt"
+# POSIX: a new session keeps terminal Ctrl+C aimed at the dashboard only.
+# Windows: a hidden console of its own + own process group gives the lab the same
+# independence, while grandchildren (e.g. injected commands) inherit that console.
+LAB_START_FLAGS = (
+    {"creationflags": subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP}
+    if IS_WINDOWS else {"preexec_fn": os.setsid}
+)
+
+def _taskkill(pid: int):
+    """Windows stand-in for killpg: /T takes the whole child tree (e.g. injected commands) down."""
+    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                   creationflags=subprocess.CREATE_NO_WINDOW)
+
+def _listener_pids(port: int) -> set:
+    """Windows has no fuser: owning PIDs come straight from netstat columns
+    (Proto, Local, Foreign, State, PID); a listener's foreign address is always the zero one."""
+    out = subprocess.run(["netstat", "-ano", "-p", "tcp"], capture_output=True, text=True, errors="replace",
+                         creationflags=subprocess.CREATE_NO_WINDOW).stdout
+    pids = set()
+    for line in out.splitlines():
+        cols = line.split()
+        if len(cols) == 5 and cols[1].endswith(f":{port}") and cols[2] in ("0.0.0.0:0", "[::]:0"):
+            pids.add(cols[4])
+    pids.discard("0")
+    return pids
 
 class LabProcessManager:
     """Spawns, health-checks, and cleanly terminates isolated local lab processes."""
@@ -71,18 +99,25 @@ class LabProcessManager:
                     stdout=log_file,
                     stderr=subprocess.STDOUT,
                     env=env,
-                    preexec_fn=os.setsid,
+                    **LAB_START_FLAGS,
                 )
             self._processes[lab_id] = proc
             self._start_times[lab_id] = time.time()
             self._alive[lab_id] = self.wait_for_port(port, timeout=6.0)
             if self._alive[lab_id]:
-                return True, f"Lab '{lab['name']}' successfully started on http://127.0.0.1:{port}"
+                return True, f"Lab '{lab['name']}' successfully started on {target_url(port)}"
             return False, f"Lab process started (PID {proc.pid}) but port {port} did not respond within timeout."
         except Exception as e:
             return False, f"Failed to launch lab process: {e}"
 
     def _terminate(self, proc: subprocess.Popen):
+        if IS_WINDOWS:
+            _taskkill(proc.pid)
+            try:
+                proc.wait(timeout=3.0)
+            except Exception:
+                pass
+            return
         try:
             os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
             proc.wait(timeout=3.0)
@@ -105,8 +140,12 @@ class LabProcessManager:
             self._terminate(proc)
         elif port_active:
             # Leftover process from a previous dashboard run
-            subprocess.run(["fuser", "-k", f"{lab['port']}/tcp"],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if IS_WINDOWS:
+                for pid in _listener_pids(lab["port"]):
+                    _taskkill(pid)
+            else:
+                subprocess.run(["fuser", "-k", f"{lab['port']}/tcp"],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         if proc or port_active:
             time.sleep(0.2)
@@ -134,7 +173,7 @@ class LabProcessManager:
             "lab_id": lab_id,
             "running": running,
             "port": lab["port"],
-            "target_url": f"http://127.0.0.1:{lab['port']}" if running else None,
+            "target_url": target_url(lab["port"]) if running else None,
             "uptime_seconds": int(time.time() - started) if running and started else 0,
         }
 

@@ -3,8 +3,9 @@
 
 import os
 import hashlib
+import socket
 
-# Ensure local loopback requests bypass any sandbox/system proxies
+# Ensure local requests bypass any sandbox/system proxies
 os.environ["no_proxy"] = "127.0.0.1,localhost,0.0.0.0,::1,*"
 os.environ["NO_PROXY"] = "127.0.0.1,localhost,0.0.0.0,::1,*"
 
@@ -13,8 +14,38 @@ DATA_DIR = os.path.join(BASE_DIR, "data")
 WORDLISTS_DIR = os.path.join(BASE_DIR, "wordlists")
 os.makedirs(DATA_DIR, exist_ok=True)
 
-PLATFORM_HOST = "127.0.0.1"
+# Dashboard listens on every interface so VMs / other OSes on the LAN can reach it.
+PLATFORM_HOST = "0.0.0.0"
 PLATFORM_PORT = 5000
+
+def detect_lan_ip() -> str:
+    """Router-assigned IPv4 of the default-route interface: the address other machines scan.
+    connect() on a UDP socket emits no packet; it only makes the OS pick its outbound interface."""
+    candidates = []
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.connect(("8.8.8.8", 80))
+            candidates.append(sock.getsockname()[0])
+    except OSError:
+        pass
+    try:
+        # Offline fallback (lab VM without internet): interfaces bound to the hostname,
+        # resolved locally without touching any route.
+        for ip in socket.gethostbyname_ex(socket.gethostname())[2]:
+            if ip != "127.0.0.1" and ip not in candidates:
+                candidates.append(ip)
+    except OSError:
+        pass
+    return candidates[0] if candidates else "127.0.0.1"
+
+# Address advertised to attackers. Set KILAS_IP if auto-detection picks the wrong
+# interface (active VPN, VirtualBox host-only adapter such as 192.168.56.1, etc.).
+LAB_HOST = os.environ.get("KILAS_IP") or detect_lan_ip()
+
+def target_url(port: int) -> str:
+    """HTTP URL of a service on this host as seen from the LAN."""
+    host = f"[{LAB_HOST}]" if ":" in LAB_HOST else LAB_HOST
+    return f"http://{host}:{port}"
 
 # Secret salt used for one-way cryptographic flag hashing
 FLAG_SALT = "KILAS_CYBER_ACADEMY_SALT_v1_2026"
@@ -52,8 +83,8 @@ LABS = [
         ),
         "clues": [
             "Perhatikan parameter 'sort' atau 'category' pada endpoint URL /api/products.",
-            "Coba jalankan: sqlmap -u \"http://127.0.0.1:8001/api/products?sort=price\" --batch --dbs",
-            "Gunakan opsi dump tabel spesifik: sqlmap -u \"http://127.0.0.1:8001/api/products?sort=price\" -T flag_vault --dump"
+            f"Coba jalankan: sqlmap -u \"http://{LAB_HOST}:8001/api/products?sort=price\" --batch --dbs",
+            f"Gunakan opsi dump tabel spesifik: sqlmap -u \"http://{LAB_HOST}:8001/api/products?sort=price\" -T flag_vault --dump"
         ],
         "flag_hash": hash_flag("KILAS{sq1m4p_3xtr4ct_v4u1t_d8f20b9a1c}")
     },
@@ -81,8 +112,8 @@ LABS = [
             "ffuf atau gobuster, kemudian mengakses vault transaksi internal."
         ),
         "clues": [
-            "Gunakan ffuf untuk fuzzing direktori web: ffuf -u http://127.0.0.1:8002/FUZZ -w wordlists/endpoints.txt -mc 200,301,403",
-            "Cari file konfigurasi atau backup dengan ekstensi: ffuf -u http://127.0.0.1:8002/FUZZ -w wordlists/endpoints.txt -e .bak,.json,.old -mc 200",
+            f"Gunakan ffuf untuk fuzzing direktori web: ffuf -u http://{LAB_HOST}:8002/FUZZ -w wordlists/endpoints.txt -mc 200,301,403",
+            f"Cari file konfigurasi atau backup dengan ekstensi: ffuf -u http://{LAB_HOST}:8002/FUZZ -w wordlists/endpoints.txt -e .bak,.json,.old -mc 200",
             "Ada endpoint rahasia di /api/v2/internal/vault yang membutuhkan header khusus 'X-Internal-Secret: fintech-dev-access-2026' yang bocor di file backup."
         ],
         "flag_hash": hash_flag("KILAS{ffuf_d1r3ct0ry_fuzz_g4t3w4y_7c3a91e5}")
@@ -113,7 +144,7 @@ LABS = [
         "clues": [
             "Coba beberapa username dari wordlists/usernames.txt secara manual untuk mengamati perbedaan respons sistem.",
             "Username yang valid di sistem ini adalah 'hr.director' atau 'budi.santoso'.",
-            "Jalankan hydra: hydra -l hr.director -P wordlists/passwords.txt 127.0.0.1 -s 8003 http-post-form \"/login:username=^USER^&password=^PASS^:Kata sandi keliru\""
+            f"Jalankan hydra: hydra -l hr.director -P wordlists/passwords.txt {LAB_HOST} -s 8003 http-post-form \"/login:username=^USER^&password=^PASS^:Kata sandi keliru\""
         ],
         "flag_hash": hash_flag("KILAS{hydr4_cr3d_spr4y_hr_p0rt41_3e4982a7}")
     },
@@ -141,7 +172,7 @@ LABS = [
             "dan eksploitasi celah yang ditemukan untuk membaca catatan rahasia audit medis."
         ),
         "clues": [
-            "Jalankan nikto: nikto -h http://127.0.0.1:8004",
+            f"Jalankan nikto: nikto -h http://{LAB_HOST}:8004",
             "Periksa temuan Nikto mengenai file debug di /debug/env atau parameter unduh di /api/download?file=...",
             "Coba manipulasi path traversal: /api/download?file=../../private/confidential_audit.txt"
         ],
@@ -171,7 +202,7 @@ LABS = [
             "dan gunakan header otorisasi internal untuk membaca manifest kargo rahasia militer."
         ),
         "clues": [
-            "Jalankan nmap: nmap -p 8005 -sV --script http-enum,http-headers 127.0.0.1",
+            f"Jalankan nmap: nmap -p 8005 -sV --script http-enum,http-headers {LAB_HOST}",
             "Periksa rute tersembunyi /api-docs atau /ops/system-diagnostics.",
             "Untuk mengakses manifest rahasia, kirim header 'X-Cargo-Privilege: operational-superadmin' ke endpoint /ops/cargo-manifest"
         ],

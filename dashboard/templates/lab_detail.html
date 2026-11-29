@@ -35,7 +35,7 @@
 
         <div class="control-actions">
           {% if status.running %}
-          <a href="http://127.0.0.1:{{ lab.port }}" target="_blank" rel="noopener" class="btn btn-primary">
+          <a href="{{ status.target_url }}" target="_blank" rel="noopener" class="btn btn-primary">
             Buka Web Target &rarr;
           </a>
           <button class="btn btn-stop" data-action="stop" data-lab="{{ lab.id }}">Stop</button>
@@ -139,15 +139,15 @@
         <div class="info-list">
           <div class="info-item">
             <span class="info-label">IP HOST</span>
-            <strong>127.0.0.1 (Localhost)</strong>
+            <strong>{{ lab_host }} (Jaringan Lokal)</strong>
           </div>
           <div class="info-item">
             <span class="info-label">PORT TARGET</span>
             <strong>{{ lab.port }}</strong>
           </div>
           <div class="info-item">
-            <span class="info-label">URL LOKAL</span>
-            <code class="info-code">http://127.0.0.1:{{ lab.port }}</code>
+            <span class="info-label">URL TARGET</span>
+            <code class="info-code">http://{{ lab_host }}:{{ lab.port }}</code>
           </div>
           <div class="info-item">
             <span class="info-label">ALAT UTAMA</span>

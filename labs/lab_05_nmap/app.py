@@ -40,7 +40,7 @@ HTML_TEMPLATE = """
 
   <div class="container">
     <div class="hint-alert">
-      <strong>🎯 Pentest Briefing:</strong> Gunakan <code>nmap -p 8005 -sV --script http-enum,http-headers,http-methods 127.0.0.1</code> untuk melakukan enumerasi servis web, header banner, dan path API internal yang tersembunyi.
+      <strong>🎯 Pentest Briefing:</strong> Gunakan <code>nmap -p 8005 -sV --script http-enum,http-headers,http-methods {{ target_host }}</code> untuk melakukan enumerasi servis web, header banner, dan path API internal yang tersembunyi.
     </div>
 
     <div class="hero">
@@ -59,7 +59,7 @@ HTML_TEMPLATE = """
 
 @app.route("/")
 def index():
-    resp = Response(render_template_string(HTML_TEMPLATE))
+    resp = Response(render_template_string(HTML_TEMPLATE, target_host=request.host.rsplit(":", 1)[0]))
     resp.headers["Server"] = "AeroLogix-Dispatch/4.2.0"
     resp.headers["X-Operational-Docs"] = "/api-docs"
     resp.headers["X-Service-Mesh"] = "internal-ops-cluster-alpha"
