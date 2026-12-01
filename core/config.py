@@ -139,10 +139,7 @@ LABS = [
             "Corporate Pulse digunakan ribuan staf untuk absensi dan penggajian. Sistem login memiliki celah "
             "respons diferensial: jika username tidak ditemukan, sistem menampilkan pesan spesifik "
             "'Karyawan tidak terdaftar', sedangkan jika username benar tapi password salah, sistem "
-            "menampilkan 'Kata sandi keliru'. Temukan akun staf yang sah, lalu gunakan Hydra untuk brute-force. "
-            f"Wordlist bawaan lab bisa langsung diambil dari target tanpa membuka clue: "
-            f"curl -O http://{LAB_HOST}:8003/wordlists/passwords.txt (juga tersedia rockyou di "
-            "/usr/share/wordlists/rockyou.txt)."
+            "menampilkan 'Kata sandi keliru'. Temukan akun staf yang sah, lalu gunakan Hydra untuk brute-force."
         ),
         "clues": [
             "Coba beberapa username dari wordlists/usernames.txt secara manual untuk mengamati perbedaan respons sistem.",
