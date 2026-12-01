@@ -110,12 +110,12 @@ def test_labs_lifecycle():
             assert "Login gagal" in r_wrong_user.text and "Login gagal" in r_wrong_pass.text, "Shared fail token missing"
             # Login sukses harus membalas 200 berisi dashboard+flag, tanpa redirect,
             # agar hydra mendeteksinya hanya dari hilangnya string kegagalan.
-            r_correct = http_client.post(f"{target_base}/login", data={"username": "hr.director", "password": "hrpulse2026"})
+            r_correct = http_client.post(f"{target_base}/login", data={"username": "hr.director", "password": "tinkerbell"})
             assert r_correct.status_code == 200, "Valid credential login failed"
             assert "KILAS{hydr4_cr3d_spr4y_hr_p0rt41_3e4982a7}" in r_correct.text, "Flag missing after valid login"
             # Wordlist bawaan disajikan dari target untuk mesin yang tidak punya folder wordlists/
             r_wordlist = http_client.get(f"{target_base}/wordlists/passwords.txt")
-            assert r_wordlist.status_code == 200 and "hrpulse2026" in r_wordlist.text, "Bundled wordlist unavailable"
+            assert r_wordlist.status_code == 200 and "tinkerbell" in r_wordlist.text, "Bundled wordlist unavailable"
             print("    ✓ User enumeration differential response verified")
             print("    ✓ Valid login serves flag directly and bundled wordlist is reachable")
             http_client.cookies.clear()

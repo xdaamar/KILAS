@@ -61,9 +61,8 @@ HTML_LOGIN = """
     </form>
 
     <div class="hint-alert">
-      <strong>🎯 Pentest Briefing:</strong> Sistem memiliki respons diferensial: jika user tidak terdaftar vs jika password salah. Gunakan <code>hydra</code> dengan wordlist bawaan <code>wordlists/passwords.txt</code> setelah menemukan user yang sah.
-      <br>Wordlist belum ada di mesin Anda? Ambil langsung dari target:
-      <code>curl -O http://&lt;IP-TARGET&gt;:8003/wordlists/passwords.txt</code>
+      <strong>🎯 Pentest Briefing:</strong> Sistem memiliki respons diferensial: jika user tidak terdaftar vs jika password salah. Gunakan <code>hydra</code> dengan wordlist rockyou (<code>/usr/share/wordlists/rockyou.txt</code>) setelah menemukan user yang sah.
+      <br>Belum punya wordlist? Ambil wordlist bawaan lab dari target: <code>curl -O http://&lt;IP-TARGET&gt;:8003/wordlists/passwords.txt</code>
     </div>
   </div>
 </body>
@@ -114,8 +113,8 @@ HTML_DASHBOARD = """
 """
 
 VALID_USERS = {
-    "hr.director": "hrpulse2026",
-    "budi.santoso": "P@ssw0rd2026"
+    "hr.director": "tinkerbell",
+    "budi.santoso": "basketball"
 }
 
 @app.route("/")
