@@ -25,7 +25,7 @@ BANNER = r"""
  |_|\_\___|_____/_/   \_\____/  |_____/_/   \_\____/ 
                                                      
   Kelas Interaktif Lab Analisis Siber (KILAS_LAB)
-  Platform Latihan Web Pentest & LKS SMK Cyber Security
+  Platform Belajar Web Pentest
   v1.0.0 | Ready for Kali Linux & Bug Bounty Practice
 """
 

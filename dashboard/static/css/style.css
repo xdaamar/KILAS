@@ -611,6 +611,9 @@ main { flex: 1 0 auto; }
   border-color: rgba(48, 209, 88, 0.32);
   box-shadow: var(--shadow-card), 0 0 0 1px rgba(48, 209, 88, 0.08),
     0 26px 60px -34px rgba(48, 209, 88, 0.45);
+  /* content-visibility:auto applies paint containment, which clips the
+     floating solved badge; opt solved cards out so the badge stays visible. */
+  content-visibility: visible;
   overflow: visible;
 }
 

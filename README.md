@@ -7,7 +7,7 @@
 ╚═╝  ╚═╝╚═╝╚══════╝╚═╝  ╚═╝╚══════╝   ╚══════╝╚═╝  ╚═╝╚═════╝ 
 ```
 
-<p align="center"><strong>KELAS INTERAKTIF LAB ANALISIS SIBER</strong><br>Platform latihan web penetration testing untuk persiapan LKS SMK Cyber Security dan bug bounty.</p>
+<p align="center"><strong>KELAS INTERAKTIF LAB ANALISIS SIBER</strong><br>Platform belajar web penetration testing untuk latihan eksploitasi aplikasi web secara aman.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.8+" height="20">
@@ -232,14 +232,14 @@ nmap -p 8005 -sV --script http-enum,http-headers <IP-HOST>
 
 ---
 
-## <img src="https://cdn-icons-png.flaticon.com/128/18/18558.png" width="24" valign="middle" alt="target"> Relevansi LKS SMK & Bug Bounty
+## <img src="https://cdn-icons-png.flaticon.com/128/18/18558.png" width="24" valign="middle" alt="target"> Relevansi Bug Bounty
 
-| Target Keterampilan | Relevansi di LKS SMK | Relevansi di Bug Bounty |
-|:---|:---|:---|
-| Automated Scanning | Menghemat waktu reconnaissance tahap awal | Menemukan low-hanging fruits dan exposed assets |
-| Logic Flaw & Tampering | Nilai tinggi pada modul Web Application Penetration | Vulnerability dengan impact terbesar |
-| Privilege Escalation (IDOR/JWT) | Exploit horizontal & vertical admin bypass | Akses data pelanggan lain (PII leakage) |
-| SSRF | Eksplorasi layanan internal / intranet | Eksfiltrasi instance metadata di cloud AWS/GCP |
+| Target Keterampilan | Manfaat Praktis |
+|:---|:---|
+| Automated Scanning | Menghemat waktu reconnaissance tahap awal dan menemukan exposed assets |
+| Logic Flaw & Tampering | Menemukan celah logika dengan dampak terbesar |
+| Privilege Escalation (IDOR/JWT) | Exploit horizontal & vertical admin bypass, akses data pelanggan lain (PII leakage) |
+| SSRF | Eksplorasi layanan internal / intranet hingga eksfiltrasi instance metadata di cloud |
 
 ---
 
@@ -266,8 +266,8 @@ profesi keamanan siber.
 
 ## Kontribusi & Kredit
 
-Dikembangkan oleh **KILAS Cyber Security Team** untuk komunitas pentester Indonesia, siswa SMK, dan
-pegiat keamanan siber.
+Dikembangkan oleh **KILAS Cyber Security Team** untuk komunitas pentester Indonesia dan pegiat
+keamanan siber.
 
 - Repositori: [github.com/xdaamar/KILAS](https://github.com/xdaamar/KILAS)
 - Ikon antarmuka dokumentasi: [Flaticon](https://www.flaticon.com/)
