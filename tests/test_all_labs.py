@@ -104,9 +104,21 @@ def test_labs_lifecycle():
             # Test user enumeration and login
             r_wrong_user = http_client.post(f"{target_base}/login", data={"username": "unknown_user_x", "password": "123"})
             assert "Karyawan tidak terdaftar" in r_wrong_user.text, "Differential response failed"
+            r_wrong_pass = http_client.post(f"{target_base}/login", data={"username": "hr.director", "password": "wrongpass"})
+            assert "Kata sandi keliru" in r_wrong_pass.text, "Wrong-password response missing"
+            # Token kegagalan bersama agar string fail-condition hydra cocok di semua kasus gagal
+            assert "Login gagal" in r_wrong_user.text and "Login gagal" in r_wrong_pass.text, "Shared fail token missing"
+            # Login sukses harus membalas 200 berisi dashboard+flag, tanpa redirect,
+            # agar hydra mendeteksinya hanya dari hilangnya string kegagalan.
             r_correct = http_client.post(f"{target_base}/login", data={"username": "hr.director", "password": "hrpulse2026"})
-            assert r_correct.status_code in [200, 302], "Valid credential login failed"
+            assert r_correct.status_code == 200, "Valid credential login failed"
+            assert "KILAS{hydr4_cr3d_spr4y_hr_p0rt41_3e4982a7}" in r_correct.text, "Flag missing after valid login"
+            # Wordlist bawaan disajikan dari target untuk mesin yang tidak punya folder wordlists/
+            r_wordlist = http_client.get(f"{target_base}/wordlists/passwords.txt")
+            assert r_wordlist.status_code == 200 and "hrpulse2026" in r_wordlist.text, "Bundled wordlist unavailable"
             print("    ✓ User enumeration differential response verified")
+            print("    ✓ Valid login serves flag directly and bundled wordlist is reachable")
+            http_client.cookies.clear()
 
         elif lab_id == "lab_04_nikto":
             # Test debug env and path traversal

