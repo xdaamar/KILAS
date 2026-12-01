@@ -117,11 +117,20 @@ git clone https://github.com/xdaamar/KILAS.git
 cd KILAS
 ```
 
-### 2. Pasang Dependensi
+### 2. Pasang Dependensi (wajib, jalankan sebelum langkah lain)
+
+Semua lab membutuhkan paket di `requirements.txt` (Flask, requests, PyJWT). Tanpa langkah ini,
+dashboard maupun lab tidak akan bisa dijalankan.
 
 ```bash
+# Linux / Kali / macOS
 python3 -m pip install -r requirements.txt
+
+# Windows (PowerShell)
+python -m pip install -r requirements.txt
 ```
+
+Butuh Python 3.8+. Cek versi dengan `python3 --version` (atau `python --version`).
 
 ### 3. Jalankan Platform
 
@@ -164,6 +173,60 @@ $env:KILAS_IP = "192.168.56.1"; python kilas.py     # Windows (PowerShell)
 
 Pastikan firewall host mengizinkan inbound TCP ke `python`/`python3` pada port 5000 dan 8001-8015.
 Windows menampilkan prompt *Allow access* pada eksekusi pertama.
+
+---
+
+## <img src="https://cdn-icons-png.flaticon.com/128/216/216281.png" width="24" valign="middle" alt="labs"> Cara Setup Lab
+
+Prasyarat: **langkah instalasi di atas sudah selesai**, terutama
+`python3 -m pip install -r requirements.txt`.
+
+### 1. Jalankan lab dari dashboard
+
+1. Buka `http://<IP-HOST>:5000` (alamat tercetak di terminal saat platform start).
+2. Klik **▶ Start Lab** pada kartu lab, atau buka **Detail & Clue → Jalankan Lab Sekarang**.
+3. Tunggu status berubah menjadi **Target Aktif · Port 80xx**, lalu klik **Buka Target →**.
+
+### 2. Atau jalankan lab dari terminal
+
+```bash
+python3 kilas.py --list                 # daftar lab beserta status port
+python3 kilas.py --start lab_03_hydra   # jalankan satu lab tertentu
+python3 kilas.py --stop lab_03_hydra    # hentikan lab tertentu
+python3 kilas.py --stop-all             # hentikan semua lab sekaligus
+```
+
+### 3. Siapkan tools serangan (bila hydra/ffuf/... belum terpasang)
+
+Di Kali Linux sebagian besar sudah bawaan; jika belum, pasang dulu:
+
+```bash
+sudo apt update
+sudo apt install -y hydra wordlists ffuf nikto nmap sqlmap
+```
+
+| Lab | Tool utama | Catatan setup |
+|:---|:---|:---|
+| 01 sqlmap, 04 nikto, 05 nmap | `sqlmap`, `nikto`, `nmap` | bawaan Kali |
+| 02 ffuf | `ffuf` atau `gobuster` | `sudo apt install ffuf` |
+| 03 hydra | `hydra` + `rockyou.txt` | `sudo apt install hydra wordlists` → `/usr/share/wordlists/rockyou.txt` |
+| 06–15 manual | browser + `curl` | tanpa instalasi tambahan |
+
+### 4. Selesaikan lab & submit flag
+
+1. Eksploitasi target hingga mendapat flag berformat `KILAS{...}`.
+2. Buka halaman detail lab → masukkan flag di kolom **Submit Flag**.
+3. Skor, progres, dan status solved tersimpan otomatis di `data/kilas_platform.db`.
+
+### 5. Berhentikan lab
+
+```bash
+python3 kilas.py --stop lab_03_hydra    # satu lab
+python3 kilas.py --stop-all             # semua lab
+```
+
+Atau klik **Stop** pada kartu lab di dashboard. Semua lab juga berhenti otomatis saat platform
+(`kilas.py`) ditutup.
 
 ---
 

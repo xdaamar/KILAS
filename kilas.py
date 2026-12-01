@@ -145,6 +145,7 @@ def main():
     parser.add_argument("--list", action="store_true", help="Tampilkan daftar semua lab")
     parser.add_argument("--start", type=str, help="Start lab spesifik (misal: lab_01_sqlmap)")
     parser.add_argument("--stop", type=str, help="Stop lab spesifik (misal: lab_01_sqlmap)")
+    parser.add_argument("--stop-all", action="store_true", help="Stop semua lab yang sedang berjalan")
     parser.add_argument("--port", type=int, default=PLATFORM_PORT, help="Port untuk Dashboard Platform (default: 5000)")
     parser.add_argument("--no-browser", action="store_true", help="Jangan otomatis buka browser")
     args = parser.parse_args()
@@ -168,6 +169,11 @@ def main():
         lab_id = args.stop
         s, m = process_manager.stop_lab(lab_id)
         print(m)
+        return
+
+    if args.stop_all:
+        process_manager.stop_all()
+        print("Semua lab yang sedang berjalan telah dihentikan.")
         return
 
     if args.cli:
