@@ -66,9 +66,8 @@ HTML_LOGIN = """
         <li><strong>Enumerasi user:</strong> respons diferensial membedakan <em>user tak terdaftar</em>
           (<code>Login gagal. Karyawan tidak terdaftar...</code>) vs <em>password salah</em>
           (<code>Login gagal. Kata sandi keliru...</code>).</li>
-        <li><strong>Brute-force:</strong> setelah user sah ditemukan, jalankan hydra dengan wordlist rockyou
-          (butuh beberapa puluh percobaan):
-          <code>hydra -l hr.director -P /usr/share/wordlists/rockyou.txt &lt;IP-TARGET&gt; -s 8003 http-post-form "/login:username=^USER^&amp;password=^PASS^:Login gagal"</code></li>
+        <li><strong>Brute-force:</strong> setelah user sah ditemukan, gunakan hydra dengan wordlist rockyou
+          (butuh beberapa puluh percobaan untuk mencocokkan password).</li>
       </ul>
     </div>
   </div>
