@@ -270,8 +270,8 @@ LABS = [
         ),
         "clues": [
             "Tambahkan item ke keranjang dan buka Network tab di browser DevTools atau Burp Suite HTTP history.",
-            "Coba manipulasi request keranjang: Tambahkan 1 item mahal (Rp 150.000.000) dan item murah dengan kuantitas negatif, atau intercept checkout request.",
-            "Sistem menerima kuantitas negatif untuk item aksesoris murah (misal: aksesoris strap kuantitas -150) sehingga total checkout menjadi Rp 0 atau di bawah saldo Anda!"
+            "Coba manipulasi request keranjang: tambahkan item berprestasi tinggi dengan kuantitas 1, lalu coba modifikasi kuantitas dalam request untuk melihat apakah sistem memperlakukan bilangan negatif sebagai kredit atau nolikan total tagihan.",
+            "Sistem menerima kuantitas negatif untuk item aksesoris murah sehingga total checkout menjadi Rp 0 atau di bawah saldo Anda!"
         ],
         "flag_hash": hash_flag("KILAS{b1z_10g1c_pr1c3_t4mp3r_lux3_88f12d}")
     },
@@ -362,9 +362,9 @@ LABS = [
             "Jalankan eksploitasi Stored XSS untuk mencuri cookie admin atau memicu bot admin mengekspos token rahasia ke thread."
         ),
         "clues": [
-            "Buat postingan baru. Sistem memfilter kata '<script>', tetapi apakah sistem memfilter atribut HTML5?",
-            "Coba payload: <img src=x onerror=\"document.getElementById('leak').innerText = document.cookie\"> atau kirim cookie admin ke endpoint /api/collector.",
-            "Bot Admin secara otomatis membuka postingan baru dan memiliki cookie berisi flag rahasia KILAS{...}. Trik: buat payload yang menempelkan document.cookie ke komentar atau kirim via fetch('/api/log-leak?data=' + encodeURIComponent(document.cookie))."
+            "Buat postingan baru. Sistem memfilter kata '<script>', tetapi apakah sistem memfilter event handler HTML5 atau SVG vectors?",
+            "Coba payload yang menggunakan atribut HTML5 seperti 'onerror' atau SVG vectors untuk memicu eksekusi JavaScript, atau kirim cookie ke endpoint pihak ketiga.",
+            "Bot Admin secara otomatis membuka postingan baru dan memiliki cookie berisi flag rahasia. Trik: leksan document.cookie ke komentar atau kirim via fetch ke collector endpoint."
         ],
         "flag_hash": hash_flag("KILAS{st0r3d_xss_4dm1n_b0t_c00k13_77e31b}")
     },
@@ -393,8 +393,8 @@ LABS = [
         ),
         "clues": [
             "Kirim ekspresi {{ 7*7 }} pada input template email dan amati apakah hasilnya menjadi 49.",
-            "Jinja2 di Python memungkinkan akses ke kelas dasar melalui: ''.__class__.__mro__[1].__subclasses__()",
-            "Cari subclass yang memiliki akses ke modul subprocess atau file reader, atau gunakan: {{ lipsum.__globals__['os'].popen('cat flag.txt').read() }}"
+            "Jinja2 di Python memungkinkan akses ke kelas dasar melalui pemetaan pewarisan metode. Cari cara untuk mengakses properti dan method dari kelas dasar.",
+            "Eksplorasi subclass yang tersedia dalam runtime Python untuk menemukan method yang dapat dieksekusi atau dapat membaca file, tanpa memberikan contoh payload lengkap."
         ],
         "flag_hash": hash_flag("KILAS{sst1_j1nj42_mro_c0d3_3x3c_41b8c0}")
     },
